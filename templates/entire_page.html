@@ -1,0 +1,102 @@
+{% extends "layout.html" %}
+
+{% block body %}
+<style>
+    .archive-card {
+        border: none;
+        border-radius: 20px;
+        background: white;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        padding: 20px;
+    }
+    /* 날짜 헤더 스타일 */
+    .date-separator {
+        padding: 15px 0 10px 5px;
+        font-weight: 700;
+        color: #4e73df; /* 포인트 블루 */
+        font-size: 1.1rem;
+        border-bottom: 2px solid #f1f3f5;
+        margin-top: 15px;
+        display: flex;
+        align-items: center;
+    }
+    .date-separator::before {
+        content: '📅';
+        margin-right: 8px;
+        font-size: 1rem;
+    }
+    .task-row {
+        transition: all 0.2s;
+        border-bottom: 1px solid #f8f9fa;
+    }
+    .task-row:hover {
+        background-color: #fcfcfd;
+        transform: translateX(5px);
+    }
+    /* 완료 상태 스타일: task[2]가 1일 때 적용 */
+    .completed-text {
+        text-decoration: line-through !important;
+        color: #adb5bd !important;
+    }
+    .form-check-input {
+        width: 1.25em;
+        height: 1.25em;
+        cursor: pointer;
+    }
+</style>
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <h1 class="fw-bold mb-1">📂 전체 일정 기록</h1>
+            <p class="text-muted mb-0">체크박스는 '완료' 표시만 하며, '삭제' 버튼으로만 지울 수 있습니다.</p>
+        </div>
+    </div>
+
+    <div class="archive-card">
+        <div class="list-group list-group-flush">
+            {# 날짜 변경 감지 (Index 4: dates 기준) #}
+            {% set last_date = namespace(val='') %}
+            
+            {% for task in tasks %}
+                {# 현재 일정의 날짜(task[4])가 이전과 다르면 헤더 출력 #}
+                {% if task[4] != last_date.val %}
+                    <div class="date-separator">
+                        {{ task[4] }}
+                    </div>
+                    {% set last_date.val = task[4] %}
+                {% endif %}
+
+                <div class="list-group-item d-flex justify-content-between align-items-center px-2 py-3 task-row border-0">
+                    <div class="d-flex align-items-center flex-grow-1">
+                        <div class="me-3">
+                            <input type="checkbox" class="form-check-input shadow-none" 
+                                   onclick="location.href='/complete/{{ task[0] }}?from=entire'"
+                                   {% if task[2] == 1 %} checked {% endif %}>
+                        </div>
+                        
+                        <div class="d-flex flex-column">
+                            <span class="fs-6 fw-medium {{ 'completed-text' if task[2] == 1 else '' }}">
+                                {{ task[1] }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <a href="/delete/{{ task[0] }}?from=entire" 
+                           class="btn btn-sm btn-outline-danger border-0 px-3"
+                           onclick="return confirm('정말 삭제하시겠습니까?')">
+                            삭제
+                        </a>
+                    </div>
+                </div>
+            {% else %}
+            <div class="text-center py-5">
+                <p class="text-muted">아직 기록된 일정이 없습니다. 🌱</p>
+                <a href="/" class="btn btn-primary btn-sm">첫 일정 추가하기</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

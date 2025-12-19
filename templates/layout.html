@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>일정관리 및 Todo리스트</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* 1. 전체 배경 및 폰트 설정 */
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f8f9fa; /* 아주 연하고 깔끔한 그레이 */
+            color: #343a40;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 2. 상단 네비게이션 바 (세련된 화이트 & 그림자) */
+        .main-nav {
+            background-color: #ffffff;
+            padding: 1rem 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: #4e73df; /* 포인트 컬러: 신뢰감을 주는 블루 */
+            text-decoration: none;
+        }
+
+        /* 3. 공통 카드 스타일 (day_page와 entire_page에서 쓸 예정) */
+        .custom-card {
+            background: white;
+            border-radius: 15px;
+            border: none;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.03);
+            padding: 20px;
+        }
+
+        /* 버튼 둥글게 */
+        .btn {
+            border-radius: 10px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="main-nav">
+        <div class="container nav-container">
+            <a href="/" class="logo">🗓️ My Planner</a>
+            <div>
+                <a href="/" class="btn btn-sm btn-light">달력보기</a>
+                <a href="/entire_page" class="btn btn-sm btn-outline-primary ms-2">전체일정</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% block body %} {% endblock %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
