@@ -55,8 +55,7 @@
                         </div>
                         
                         <a href="/delete/{{ task[0] }}?date={{ date }}" 
-                           class="btn btn-sm text-danger opacity-50 hover-opacity-100 text-decoration-none"
-                           onclick="return confirm('이 일정을 삭제하시겠습니까?')">삭제</a>
+                           class="btn btn-sm text-danger opacity-50 hover-opacity-100 text-decoration-none">삭제</a>
                     </li>
                     {% else %}
                     <div class="text-center py-5">
@@ -69,7 +68,7 @@
             <div class="mt-auto pt-3 border-top">
                 <form action="/" method="post" class="d-flex gap-2">
                     <input type="hidden" name="date" value="{{ date }}">
-                    <input class="form-control border-0 bg-light py-2 shadow-none" name="task" type="text" placeholder="새로운 할 일 입력..." autofocus required>
+                    <input class="form-control border-0 bg-light py-2 shadow-none" name="task" type="text" placeholder="새로운 할 일 입력..." required>
                     <button class="btn btn-primary px-3" type="submit">추가</button>
                 </form>
             </div>
