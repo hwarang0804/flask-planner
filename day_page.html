@@ -1,0 +1,105 @@
+{% extends "layout.html" %}
+
+{% block body %}
+<link href='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.css' rel='stylesheet' />
+<script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js'></script>
+
+<style>
+    .fc { font-size: 0.9rem; }
+    .fc .fc-daygrid-day.fc-day-today { background-color: rgba(78, 115, 223, 0.05) !important; }
+    
+    /* [추가] 달력 내부 이벤트(행렬 원소) 스타일 */
+    .fc-event {
+        border-radius: 4px;
+        padding: 2px 4px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        cursor: pointer;
+        border: none !important;
+    }
+    
+    .task-item:hover { background-color: #f8f9fa; }
+    .completed { color: #adb5bd !important; text-decoration: line-through !important; }
+    .check-icon { font-size: 1.5rem; transition: transform 0.1s ease; }
+    .check-icon:hover { transform: scale(1.1); }
+</style>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="custom-card shadow-sm border-0">
+            <div id='calendar'></div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="custom-card shadow-sm border-0 h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="fw-bold mb-0">📅 {{ date }}</h4>
+                <span class="badge bg-primary rounded-pill">{{ tasks|length }}개</span>
+            </div>
+
+            <div class="flex-grow-1 overflow-auto mb-4" style="max-height: 400px;">
+                <ul class="list-group list-group-flush">
+                    {% for task in tasks %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-3 task-item border-0 border-bottom">
+                        <div class="d-flex align-items-center">
+                            <a href="/complete/{{ task[0] }}?date={{ date }}" class="text-decoration-none me-3 check-icon">
+                                {% if task[2] == 1 %}
+                                    <span>✅</span>
+                                {% else %}
+                                    <span class="text-light-emphasis">⬜</span>
+                                {% endif %}
+                            </a>
+                            <span class="fs-6 {% if task[2] == 1 %}completed{% endif %}">
+                                {{ task[1] }}
+                            </span>
+                        </div>
+                        <a href="/delete/{{ task[0] }}?date={{ date }}" 
+                           class="btn btn-sm text-danger opacity-50 hover-opacity-100 text-decoration-none"
+                           onclick="return confirm('정말 삭제하시겠습니까?')">삭제</a>
+                    </li>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <p class="text-muted">이 날은 아직 일정이 없어요. ✨</p>
+                    </div>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="mt-auto pt-3 border-top">
+                <form action="/" method="post" class="d-flex gap-2">
+                    <input type="hidden" name="date" value="{{ date }}">
+                    <input class="form-control border-0 bg-light py-2 shadow-none" name="task" type="text" placeholder="새로운 할 일 입력..." required autofocus>
+                    <button class="btn btn-primary px-3" type="submit">추가</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var calendarEl = document.getElementById('calendar');
+    var calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'dayGridMonth',
+        locale: 'ko',
+        height: 'auto',
+        headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: ''
+        },
+        
+        // [핵심] 서버(app.py)에서 넘겨준 events 리스트를 JSON 형태로 주입합니다.
+        // 이것이 행렬의 각 원소를 달력 날짜에 매핑하는 과정입니다.
+        events: {{ events | tojson }},
+        
+        selectable: true,
+        dateClick: function(info) {
+            window.location.href = "/?date=" + info.dateStr;
+        }
+    });
+    calendar.render();
+});
+</script>
+{% endblock %}
