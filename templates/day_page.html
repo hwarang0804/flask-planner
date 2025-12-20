@@ -7,18 +7,20 @@
 <style>
     .fc { font-size: 0.9rem; }
     .fc .fc-daygrid-day.fc-day-today { background-color: rgba(78, 115, 223, 0.05) !important; }
+    
+    /* [추가] 달력 내부 이벤트(행렬 원소) 스타일 */
+    .fc-event {
+        border-radius: 4px;
+        padding: 2px 4px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        cursor: pointer;
+        border: none !important;
+    }
+    
     .task-item:hover { background-color: #f8f9fa; }
-    
-    /* 완료 상태 스타일 (Index 2가 1일 때 적용) */
-    .completed { 
-        color: #adb5bd !important; 
-        text-decoration: line-through !important; 
-    }
-    
-    .check-icon {
-        font-size: 1.5rem;
-        transition: transform 0.1s ease;
-    }
+    .completed { color: #adb5bd !important; text-decoration: line-through !important; }
+    .check-icon { font-size: 1.5rem; transition: transform 0.1s ease; }
     .check-icon:hover { transform: scale(1.1); }
 </style>
 
@@ -48,14 +50,13 @@
                                     <span class="text-light-emphasis">⬜</span>
                                 {% endif %}
                             </a>
-                            
                             <span class="fs-6 {% if task[2] == 1 %}completed{% endif %}">
                                 {{ task[1] }}
                             </span>
                         </div>
-                        
                         <a href="/delete/{{ task[0] }}?date={{ date }}" 
-                           class="btn btn-sm text-danger opacity-50 hover-opacity-100 text-decoration-none">삭제</a>
+                           class="btn btn-sm text-danger opacity-50 hover-opacity-100 text-decoration-none"
+                           onclick="return confirm('정말 삭제하시겠습니까?')">삭제</a>
                     </li>
                     {% else %}
                     <div class="text-center py-5">
@@ -68,7 +69,7 @@
             <div class="mt-auto pt-3 border-top">
                 <form action="/" method="post" class="d-flex gap-2">
                     <input type="hidden" name="date" value="{{ date }}">
-                    <input class="form-control border-0 bg-light py-2 shadow-none" name="task" type="text" placeholder="새로운 할 일 입력..." required>
+                    <input class="form-control border-0 bg-light py-2 shadow-none" name="task" type="text" placeholder="새로운 할 일 입력..." required autofocus>
                     <button class="btn btn-primary px-3" type="submit">추가</button>
                 </form>
             </div>
@@ -88,6 +89,11 @@ document.addEventListener('DOMContentLoaded', function() {
             center: 'title',
             right: ''
         },
+        
+        // [핵심] 서버(app.py)에서 넘겨준 events 리스트를 JSON 형태로 주입합니다.
+        // 이것이 행렬의 각 원소를 달력 날짜에 매핑하는 과정입니다.
+        events: {{ events | tojson }},
+        
         selectable: true,
         dateClick: function(info) {
             window.location.href = "/?date=" + info.dateStr;
